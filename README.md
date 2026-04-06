@@ -1,7 +1,7 @@
 # Selectra
 
 <p align="center">
-  Structured technical hiring, designed like premium SaaS.
+  Interview infrastructure for teams that care about signal, speed, and consistency.
 </p>
 
 <p align="center">
