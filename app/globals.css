@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 33% 97%;
+    --foreground: 220 17% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 17% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 17% 13%;
+    --primary: 220 18% 10%;
+    --primary-foreground: 48 100% 97%;
+    --secondary: 32 32% 90%;
+    --secondary-foreground: 220 17% 13%;
+    --muted: 34 24% 90%;
+    --muted-foreground: 215 16% 30%;
+    --accent: 28 94% 60%;
+    --accent-foreground: 32 100% 98%;
+    --border: 26 15% 78%;
+    --input: 26 15% 78%;
+    --ring: 28 94% 60%;
+    --success: 142 55% 40%;
+    --warning: 35 92% 56%;
+    --danger: 0 74% 55%;
+  }
+
+  .dark {
+    --background: 222 21% 9%;
+    --foreground: 45 50% 96%;
+    --card: 223 18% 12%;
+    --card-foreground: 45 50% 96%;
+    --popover: 223 18% 12%;
+    --popover-foreground: 45 50% 96%;
+    --primary: 43 96% 66%;
+    --primary-foreground: 220 22% 10%;
+    --secondary: 220 16% 17%;
+    --secondary-foreground: 45 50% 96%;
+    --muted: 220 16% 17%;
+    --muted-foreground: 35 18% 78%;
+    --accent: 28 94% 60%;
+    --accent-foreground: 220 22% 10%;
+    --border: 220 15% 20%;
+    --input: 220 15% 20%;
+    --ring: 28 94% 60%;
+    --success: 142 55% 44%;
+    --warning: 35 92% 58%;
+    --danger: 0 74% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at top left, rgba(244, 164, 96, 0.12), transparent 32%),
+      radial-gradient(circle at top right, rgba(15, 23, 42, 0.06), transparent 26%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background: rgba(251, 146, 60, 0.22);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .surface-glow {
+    background-image:
+      radial-gradient(circle at top, rgba(251, 146, 60, 0.18), transparent 45%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+  }
+
+  .ink-panel {
+    background:
+      linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(15, 23, 42, 0.96)),
+      radial-gradient(circle at top, rgba(251, 146, 60, 0.1), transparent 42%);
+    color: rgb(250 250 249);
+  }
+
+  .dark .ink-panel {
+    background:
+      linear-gradient(180deg, rgba(8, 12, 20, 0.98), rgba(12, 18, 31, 0.96)),
+      radial-gradient(circle at top, rgba(251, 146, 60, 0.12), transparent 42%);
+    color: rgb(248 250 252);
+  }
+
+  .ink-kicker {
+    color: rgba(214, 211, 209, 0.68);
+  }
+
+  .ink-copy {
+    color: rgba(245, 245, 244, 0.84);
+  }
+
+  .soft-panel {
+    @apply border border-border/80 bg-secondary/45;
+  }
+
+  .soft-panel-strong {
+    @apply border border-border/80 bg-secondary/65;
+  }
+
+  .dashboard-grid {
+    background-size: 64px 64px;
+    background-position: center;
+  }
+
+  .glass-panel {
+    @apply border border-white/10 bg-white/70 backdrop-blur-xl dark:bg-white/[0.04];
+  }
+}
+
+@media print {
+  .print-hidden {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+}

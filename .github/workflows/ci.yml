@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/adaptive_interview_engine?schema=public
+      JWT_SECRET: ci-jwt-secret-not-for-production
+      AI_PROVIDER: openai
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      OPENAI_API_KEY: ""
+      GROQ_API_KEY: ""
+      GEMINI_API_KEY: ""
+      JUDGE0_URL: https://ce.judge0.com
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Run verification suite
+        run: npm run verify

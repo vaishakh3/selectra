@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  INTERVIEWER
+  CANDIDATE
+}
+
+enum ExperienceLevel {
+  INTERN
+  FRESHER
+  EXPERIENCED
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum InterviewStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+enum Recommendation {
+  HIRE
+  HOLD
+  REJECT
+}
+
+model Organization {
+  id                  String            @id @default(cuid())
+  name                String
+  slug                String            @unique
+  hiringScale         String
+  preferredAiProvider String?           @default("openai")
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  users               User[]
+  roles               RoleDefinition[]
+  templates           InterviewTemplate[]
+  candidates          Candidate[]
+  interviews          InterviewSession[]
+  reports             InterviewReport[]
+  aiCacheEntries      AICache[]
+}
+
+model User {
+  id             String             @id @default(cuid())
+  organizationId String
+  candidateId    String?            @unique
+  name           String
+  email          String             @unique
+  passwordHash   String
+  role           UserRole
+  title          String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate      Candidate?         @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  interviews     InterviewSession[] @relation("InterviewerSessions")
+}
+
+model RoleDefinition {
+  id              String            @id @default(cuid())
+  organizationId  String
+  title           String
+  overview        String?
+  experienceLevel ExperienceLevel
+  requiredSkills  String[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  templates       InterviewTemplate[]
+}
+
+model InterviewTemplate {
+  id                    String           @id @default(cuid())
+  organizationId        String
+  roleDefinitionId      String
+  name                  String
+  overview              String?
+  difficulty            DifficultyLevel  @default(MEDIUM)
+  roundConfigs          Json
+  evaluationPreferences Json
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  organization          Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roleDefinition        RoleDefinition   @relation(fields: [roleDefinitionId], references: [id], onDelete: Cascade)
+  interviews            InterviewSession[]
+
+  @@unique([organizationId, name])
+}
+
+model Candidate {
+  id                String             @id @default(cuid())
+  organizationId    String
+  fullName          String
+  email             String
+  linkedinUrl       String?
+  resumeFileName    String?
+  resumeMimeType    String?
+  resumeSizeBytes   Int?
+  resumeStoragePath String?
+  resumeText        String?            @db.Text
+  manualSkills      String[]
+  structuredProfile Json
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interviews        InterviewSession[]
+  user              User?
+
+  @@unique([organizationId, email])
+}
+
+model InterviewSession {
+  id              String            @id @default(cuid())
+  organizationId  String
+  templateId      String
+  candidateId     String
+  interviewerId   String?
+  title           String
+  status          InterviewStatus   @default(DRAFT)
+  difficulty      DifficultyLevel   @default(MEDIUM)
+  activeRound     Int               @default(0)
+  agenda          Json
+  timeline        Json
+  codeSnapshots   Json
+  evaluationDraft Json
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template        InterviewTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  candidate       Candidate         @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  interviewer     User?             @relation("InterviewerSessions", fields: [interviewerId], references: [id], onDelete: SetNull)
+  report          InterviewReport?
+}
+
+model InterviewReport {
+  id             String           @id @default(cuid())
+  organizationId String
+  interviewId    String           @unique
+  verdict        Recommendation
+  scorecard      Json
+  strengths      String[]
+  weaknesses     String[]
+  summary        String           @db.Text
+  exportedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interview      InterviewSession @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+}
+
+model AICache {
+  id             String       @id @default(cuid())
+  organizationId String
+  provider       String
+  cacheKey       String
+  promptHash     String
+  responseText   String       @db.Text
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, cacheKey])
+}
